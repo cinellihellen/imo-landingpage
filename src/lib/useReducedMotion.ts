@@ -12,6 +12,10 @@ export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (forcedByQuery()) {
+      setReduced(true);
+      return;
+    }
     const mq = window.matchMedia(QUERY);
     setReduced(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
@@ -25,5 +29,14 @@ export function useReducedMotion(): boolean {
 /** Leitura síncrona, para código imperativo fora do React. */
 export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
-  return window.matchMedia(QUERY).matches;
+  return forcedByQuery() || window.matchMedia(QUERY).matches;
+}
+
+/**
+ * Atalho de QA (só em desenvolvimento): `?rm=1` força o modo reduzido, para
+ * conferir a versão estática da página sem mexer na preferência do sistema.
+ */
+function forcedByQuery(): boolean {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.search).get("rm") === "1";
 }

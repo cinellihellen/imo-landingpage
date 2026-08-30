@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/useReducedMotion";
-import { Logo, RING_CIRCUMFERENCE } from "@/components/Logo";
+import { LogoIMO, RING_CIRCUMFERENCE } from "@/components/LogoIMO";
 
 /**
- * Preloader: o logo I O se desenha — a barra sobe, o anel fecha via
- * `stroke-dashoffset`, o ponto central pulsa — com um contador 000 → 100.
+ * Preloader: a marca IMO se desenha — a barra do I sobe, os pontos do M
+ * entram na ordem do traçado, o anel fecha via `stroke-dashoffset` e o miolo
+ * pulsa — com um contador 000 → 100.
  *
  * Alvo de 1,6 s; nunca segura mais que 2,5 s. Se os assets já estiverem
  * prontos antes disso, encurta.
@@ -20,6 +21,7 @@ export function Preloader() {
   const barRef = useRef<SVGRectElement>(null);
   const ringRef = useRef<SVGCircleElement>(null);
   const coreRef = useRef<SVGCircleElement>(null);
+  const mRef = useRef<SVGGElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const [done, setDone] = useState(false);
 
@@ -28,8 +30,9 @@ export function Preloader() {
     const bar = barRef.current;
     const ring = ringRef.current;
     const core = coreRef.current;
+    const mGroup = mRef.current;
     const count = countRef.current;
-    if (!root || !bar || !ring || !core || !count) return;
+    if (!root || !bar || !ring || !core || !mGroup || !count) return;
 
     document.documentElement.dataset.loading = "true";
 
@@ -57,6 +60,8 @@ export function Preloader() {
       });
       gsap.set(bar, { scaleY: 0, transformOrigin: "bottom center" });
       gsap.set(core, { scale: 0, transformOrigin: "center" });
+      const mDots = mGroup.querySelectorAll("[data-m-dot]");
+      gsap.set(mDots, { autoAlpha: 0 });
 
       const tl = gsap.timeline({
         onComplete: finish,
@@ -69,6 +74,12 @@ export function Preloader() {
       });
 
       tl.to(bar, { scaleY: 1, duration: TARGET * 0.42, ease: "power3.out" }, 0)
+        // o M entra na ordem do traçado, terminando no miolo do O
+        .to(
+          mDots,
+          { autoAlpha: 1, duration: 0.3, stagger: (TARGET * 0.6) / mDots.length },
+          TARGET * 0.15,
+        )
         .to(ring, { strokeDashoffset: 0, duration: TARGET * 0.72, ease: "power2.inOut" }, 0.1)
         .to(core, { scale: 1, duration: TARGET * 0.3, ease: "back.out(2.2)" }, TARGET * 0.55)
         .to(
@@ -114,11 +125,11 @@ export function Preloader() {
       aria-label="Carregando"
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-bone"
     >
-      <Logo
-        variant="mark"
+      <LogoIMO
         barRef={barRef}
         ringRef={ringRef}
         coreRef={coreRef}
+        mRef={mRef}
         className="h-[clamp(96px,12vw,160px)] w-auto text-ink"
       />
       <span

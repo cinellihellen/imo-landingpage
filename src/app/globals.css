@@ -30,6 +30,14 @@
     color-scheme: light;
     /* Espessura padrão do traço pontilhado do vocabulário gráfico. */
     --dash: 1 6;
+    /* Goteira das seções — o mesmo valor de `px-6 sm:px-10`. */
+    --imo-gutter: 24px;
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --imo-gutter: 40px;
+    }
   }
 
   html {

@@ -28,6 +28,8 @@ export function ServiceBoard({ board, isMobile }: ServiceBoardProps) {
 
   const [openNode, setOpenNode] = useState<string | null>(null);
   const [openItem, setOpenItem] = useState<number | null>(null);
+  /** Engrossa o contorno pontilhado no hover — deixa claro que é clicável. */
+  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
 
   const nodes = useMemo(() => layoutBoard(board), [board]);
 
@@ -175,6 +177,48 @@ export function ServiceBoard({ board, isMobile }: ServiceBoardProps) {
     return () => ctx.revert();
   }, [openNode, nodes, reduced, isMobile]);
 
+  /* --- a sub-bolha aberta cresce e o contorno gira --- */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || isMobile) return;
+
+    const layout = nodes.find((n) => n.node.id === openNode);
+    const groups = root.querySelectorAll<SVGGElement>(`[data-subring="${openNode}"] > g`);
+    if (!layout || groups.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      groups.forEach((group, i) => {
+        const circle = group.querySelector<SVGCircleElement>("circle");
+        const item = layout.items[i];
+        if (!circle || !item) return;
+
+        const active = openItem === item.n;
+        gsap.to(circle, {
+          attr: { r: item.r * (active ? 1.16 : 1) },
+          strokeWidth: active ? 1.7 : 1.1,
+          stroke: active ? "var(--color-ink)" : "var(--color-dot)",
+          duration: reduced ? 0.15 : 0.55,
+          ease: "power3.out",
+        });
+
+        gsap.killTweensOf(circle, "rotation");
+        if (active && !reduced) {
+          gsap.to(circle, {
+            rotation: 360,
+            duration: 30,
+            repeat: -1,
+            ease: "none",
+            svgOrigin: `${item.cx} ${item.cy}`,
+          });
+        } else {
+          gsap.set(circle, { clearProps: "transform,rotation,transformOrigin" });
+        }
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, [openItem, openNode, nodes, reduced, isMobile]);
+
   /* --- pulso discreto no primeiro nó: a prancha é clicável --- */
   useEffect(() => {
     const root = rootRef.current;
@@ -218,10 +262,20 @@ export function ServiceBoard({ board, isMobile }: ServiceBoardProps) {
   const firstNode = nodes[0];
 
   return (
+    /*
+     * Caixa de proporção fixa: cresce pela largura, mas nunca ultrapassa a
+     * altura disponível — é assim que a seção inteira cabe numa tela.
+     */
     <div
       ref={rootRef}
-      className="relative w-full [container-type:inline-size]"
-      style={{ aspectRatio: `${BOARD.w} / ${BOARD.h}` }}
+      className="relative [container-type:inline-size]"
+      style={{
+        aspectRatio: `${BOARD.w} / ${BOARD.h}`,
+        height: "100%",
+        width: "100%",
+        maxWidth: "100%",
+        maxHeight: "100%",
+      }}
     >
       <svg
         viewBox={`0 0 ${BOARD.w} ${BOARD.h}`}
@@ -298,10 +352,15 @@ export function ServiceBoard({ board, isMobile }: ServiceBoardProps) {
                 cy={layout.cy}
                 r={layout.r}
                 fill="none"
-                stroke={layout.node.primary ? "var(--color-ink)" : "var(--color-dot)"}
-                strokeWidth={layout.node.primary ? 1.8 : 1.2}
+                stroke={
+                  layout.node.primary || hoveredNode === layout.node.id
+                    ? "var(--color-ink)"
+                    : "var(--color-dot)"
+                }
+                strokeWidth={hoveredNode === layout.node.id ? 2.2 : layout.node.primary ? 1.8 : 1.2}
                 strokeLinecap="round"
                 strokeDasharray="1 6"
+                style={{ transition: "stroke .3s var(--ease-imo)" }}
               />
             </g>
           );
@@ -373,6 +432,7 @@ export function ServiceBoard({ board, isMobile }: ServiceBoardProps) {
                 setOpenItem(null);
               }}
               onToggleItem={(n) => setOpenItem((c) => (c === n ? null : n))}
+              onHover={setHoveredNode}
             />
           </div>
         ))}

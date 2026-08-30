@@ -5,7 +5,6 @@ import { gsap } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useIsBoardVertical } from "@/lib/useMediaQuery";
 import { SectionTitle } from "@/components/SectionTitle";
-import { Reveal } from "@/components/Reveal";
 import { serviceBoards } from "@/content/imo";
 import { ServiceBoard } from "./ServiceBoard";
 
@@ -46,21 +45,32 @@ export function ServicesSection() {
   if (!board) return null;
 
   return (
+    /*
+     * A seção inteira cabe em uma tela: cabeçalho + seletor + prancha, com o
+     * estado expandido já reservado no layout (a prancha é uma caixa de
+     * proporção fixa e o leque é absoluto dentro dela — abrir um nó nunca
+     * empurra nada para baixo).
+     */
     <section
       id="servicos"
       aria-labelledby="servicos-title"
-      className="relative w-full bg-bone-2 px-6 py-24 sm:px-10 md:py-32"
+      className="relative flex w-full flex-col bg-bone-2 px-6 sm:px-10 lg:h-[100svh] lg:min-h-[680px] lg:overflow-hidden"
     >
-      <div className="mx-auto max-w-[1560px]">
-        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <div className="mx-auto flex w-full max-w-[1560px] flex-1 flex-col py-16 lg:py-10">
+        {/*
+         * Cabeçalho grudado no topo: trocar de prancha fica sempre a um
+         * clique, mesmo em viewports mais baixas que a seção.
+         */}
+        <div className="sticky top-0 z-20 shrink-0 bg-bone-2 pb-5 pt-2">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <SectionTitle
               id="servicos-title"
               label={board.label}
               name={board.name}
-              className="text-[clamp(1.5rem,4.4vw,3rem)]"
+              className="text-[clamp(1.4rem,3.6vw,2.5rem)]"
             />
-            <p className="mt-5 max-w-[62ch] text-[11px] uppercase leading-[1.6] tracking-[0.06em] text-ink-60">
+            <p className="mt-4 max-w-[62ch] text-[10.5px] uppercase leading-[1.55] tracking-[0.06em] text-ink-60">
               {board.subtitle}
             </p>
           </div>
@@ -98,19 +108,18 @@ export function ServicesSection() {
           </div>
         </div>
 
-        <Reveal
-          as="p"
-          className="mt-6 max-w-[52ch] text-[13px] leading-[1.6] text-ink-60"
-        >
+        <p className="mt-4 max-w-[52ch] text-[12.5px] leading-[1.55] text-ink-60">
           {board.note}
-        </Reveal>
+        </p>
+        </div>
 
+        {/* A prancha encosta no seletor e ocupa o resto da tela. */}
         <div
           ref={stageRef}
           id="services-board-panel"
           role="tabpanel"
           aria-labelledby={`tab-${board.id}`}
-          className="mt-12 md:mt-16"
+          className="mt-6 flex min-h-0 flex-1 items-center justify-center lg:mt-8"
         >
           <ServiceBoard key={board.id} board={board} isMobile={vertical} />
         </div>

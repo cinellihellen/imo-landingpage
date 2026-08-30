@@ -286,10 +286,15 @@ export const hero = {
 
 export const manifesto = {
   label: "MANIFESTO_",
+  /*
+   * A frase que estava aqui virou copy definitiva e foi para o rodapé
+   * (`contact.statement`). Este placeholder é outro para a página não repetir
+   * o mesmo parágrafo duas vezes — ver README.
+   */
   // TODO(cliente): texto definitivo
-  text: "Um projeto não começa numa planta. Começa numa conversa sobre como alguém quer viver, trabalhar ou receber — e no trabalho paciente de conectar os pontos entre repertório, comportamento e matéria até que o espaço faça sentido antes mesmo de existir.",
+  text: "Conectar os pontos é ler o que já existe antes de propor o que virá: o terreno e a rotina, a marca e o gesto, o material e o tempo que ele leva para envelhecer bem. É desse cruzamento que sai o projeto — nunca de um repertório aplicado por cima.",
   // TODO(cliente): texto definitivo
-  signature: "IMO — estúdio de arquitetura, design e identidade de marca",
+  signature: "IMO — arquitetura, design de interiores e identidade de marca",
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -709,16 +714,22 @@ export const contact = {
     // TODO(cliente): dados definitivos
     { id: "estudio", label: "Estúdio", value: "Cidade · Estado, Brasil", href: null },
   ],
-  social: [
-    // TODO(cliente): links definitivos
-    { id: "instagram", label: "Instagram", href: "#" },
-    // TODO(cliente): links definitivos
-    { id: "pinterest", label: "Pinterest", href: "#" },
-    // TODO(cliente): links definitivos
-    { id: "linkedin", label: "LinkedIn", href: "#" },
-  ],
-  // TODO(cliente): texto definitivo
-  colophon: "IMO — arquitetura, design de interiores e identidade de marca.",
+  /** Perfil real da cliente — não é placeholder. */
+  instagram: {
+    label: "Instagram",
+    handle: "@imostudio.br",
+    href: "https://www.instagram.com/imostudio.br/",
+  },
+  /**
+   * Copy REAL da cliente — não mexer e não marcar como placeholder.
+   * (Pinterest e LinkedIn saíram: o estúdio ainda não tem essas contas.)
+   */
+  statement:
+    "Um projeto não começa numa planta. Começa numa conversa sobre como alguém quer viver, trabalhar ou receber, e no trabalho paciente de conectar os pontos entre repertório, comportamento e matéria até que o espaço faça sentido antes mesmo de existir.",
+  signature: {
+    name: "IMO",
+    rest: "— estúdio de arquitetura, design e identidade de marca",
+  },
 } as const;
 
 /* ------------------------------------------------------------------ */

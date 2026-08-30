@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useIsMobile } from "@/lib/useMediaQuery";
@@ -22,6 +22,9 @@ const titles = {
 
 const captions = { discover: "Insights", ideas: "Ideas", solutions: "Solutions" } as const;
 
+/** Scroll reservado ao desenho da linha, além do pan horizontal. */
+const DRAW_DISTANCE = 1200;
+
 export function Methodology() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -30,6 +33,30 @@ export function Methodology() {
   const isMobile = useIsMobile();
   const dots = useDiscoverDots();
   const vDots = useVerticalDots();
+
+  /**
+   * Curso horizontal medido em runtime: `larguraDoSVG − viewport + 2 × margem`.
+   * Zero significa que o diagrama cabe inteiro — aí ele centraliza e o scroll
+   * conduz só o desenho da linha. Nada de número mágico.
+   */
+  const [travel, setTravel] = useState(0);
+
+  useEffect(() => {
+    const pin = pinRef.current;
+    const track = trackRef.current;
+    if (!pin || !track) return;
+
+    const measure = () => {
+      const next = Math.max(0, Math.round(track.scrollWidth - pin.clientWidth));
+      setTravel((current) => (current === next ? current : next));
+    };
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(pin);
+    ro.observe(track);
+    measure();
+    return () => ro.disconnect();
+  }, [isMobile]);
   const uid = useId().replace(/:/g, "");
 
   useEffect(() => {
@@ -67,16 +94,12 @@ export function Methodology() {
     }
 
     const ctx = gsap.context(() => {
-      // Curso horizontal: o quanto o diagrama excede a viewport.
-      const travel = () => Math.max(0, track.scrollWidth - pin.clientWidth);
-
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          // O comprimento do pin acompanha o curso horizontal — em telas
-          // largas, onde não há curso, ainda sobra scroll para as animações.
-          end: () => `+=${Math.max(1400, travel() + 1100)}`,
+          // Curso do pin = o pan horizontal + a distância reservada ao desenho.
+          end: `+=${travel + DRAW_DISTANCE}`,
           pin: pin,
           scrub: 0.6,
           anticipatePin: 1,
@@ -84,8 +107,10 @@ export function Methodology() {
         },
       });
 
-      if (!isMobile) {
-        tl.to(track, { x: () => -travel(), ease: "none", duration: 1 }, 0);
+      // Com o diagrama inteiro na viewport não há o que transladar: ele fica
+      // centralizado e o scroll conduz apenas o desenho.
+      if (!isMobile && travel > 0) {
+        tl.to(track, { x: -travel, ease: "none", duration: 1 }, 0);
       }
 
       // 1. DISCOVER — os pontos convergem para o ponto que dá início à linha.
@@ -147,9 +172,10 @@ export function Methodology() {
       }
     }, section);
 
+    // O curso mudou (resize ou fontes assentando): remede as posições.
     ScrollTrigger.refresh();
     return () => ctx.revert();
-  }, [reduced, isMobile]);
+  }, [reduced, isMobile, travel]);
 
   return (
     <section
@@ -175,16 +201,20 @@ export function Methodology() {
          * para caber inteiro, e o pin conduz só as animações — sem forçar um
          * scroll horizontal minúsculo.
          */}
-        <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+        <div
+          className={`relative flex flex-1 items-center overflow-hidden ${
+            travel > 0 ? "justify-start" : "justify-center"
+          }`}
+        >
           {/*
-           * O respiro na entrada e na saída garante curso horizontal em
-           * qualquer viewport: o diagrama entra pela direita e sai pela
-           * esquerda, em vez de simplesmente caber e não andar.
+           * Margem simétrica, igual à goteira da seção: no início a borda
+           * esquerda do diagrama alinha com o título; no fim do pan, a direita
+           * alinha com a margem oposta — sem sobra de vazio de um lado só.
            */}
           <div
             ref={trackRef}
-            className="will-change-transform"
-            style={{ paddingInline: isMobile ? "0" : "10vw 16vw" }}
+            className="w-max will-change-transform"
+            style={{ paddingInline: isMobile ? "0" : "var(--imo-gutter)" }}
           >
             {isMobile ? (
               <MethodDiagramVertical

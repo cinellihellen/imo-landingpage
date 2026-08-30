@@ -8,14 +8,18 @@ import type { ServiceBoardData, ServiceNodeData } from "@/content/imo";
  */
 export const BOARD = {
   w: 1400,
-  h: 780,
-  timelineY: 626,
+  /**
+   * Altura enxugada ao conteúdo real: com o leque de sub-bolhas aberto, nada
+   * ultrapassa `0 .. timelineY`. É o que permite a seção caber numa tela.
+   */
+  h: 600,
+  timelineY: 560,
   marginX: 78,
   /** Alturas dos centros dos nós — o ritmo desencontrado da prancha original. */
-  lanes: [300, 246, 372, 232, 318, 268],
-  radius: { primary: 96, normal: 70, sub: 52 },
+  lanes: [250, 205, 300, 195, 265, 225],
+  radius: { primary: 84, normal: 62, sub: 46 },
   /** Distância do centro do nó ao centro das sub-bolhas. */
-  fan: 172,
+  fan: 150,
 } as const;
 
 /** Largura reservada para o texto de apoio, em unidades do viewBox. */
@@ -51,14 +55,17 @@ export interface SubLayout {
   side: "right";
 }
 
-/** Ângulos do leque de sub-bolhas, em graus, por quantidade de itens. */
+/**
+ * Ângulos do leque de sub-bolhas, em graus. A abertura é limitada a
+ * −34°..+60° justamente para o leque não estourar a altura do quadro.
+ */
 function fanAngles(count: number): number[] {
   if (count <= 0) return [];
-  if (count === 1) return [8];
-  if (count === 2) return [-26, 30];
-  if (count === 3) return [-40, 4, 46];
-  const from = -52;
-  const to = 66;
+  if (count === 1) return [10];
+  if (count === 2) return [-22, 28];
+  if (count === 3) return [-30, 8, 44];
+  const from = -34;
+  const to = 60;
   return Array.from({ length: count }, (_, i) => from + ((to - from) * i) / (count - 1));
 }
 

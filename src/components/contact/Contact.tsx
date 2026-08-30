@@ -6,7 +6,7 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useIsMobile } from "@/lib/useMediaQuery";
 import { SectionTitle } from "@/components/SectionTitle";
 import { Reveal } from "@/components/Reveal";
-import { Logo } from "@/components/Logo";
+import { LogoIMO } from "@/components/LogoIMO";
 import { contact } from "@/content/imo";
 import { Convergence } from "./Convergence";
 
@@ -100,8 +100,7 @@ export function Contact() {
         <Convergence />
 
         <div className="relative z-10 flex flex-col items-center text-center">
-          <Logo
-            variant="full"
+          <LogoIMO
             title="IMO"
             className="h-[clamp(72px,9vw,128px)] w-auto text-ink"
             data-contact-item
@@ -151,9 +150,10 @@ export function Contact() {
         </div>
       </div>
 
-      {/* Rodapé: contato, redes e colofão. */}
+      {/* Rodapé: contato · logo animada · frase da cliente. */}
       <div className="relative border-t border-ink/12 px-6 py-14 sm:px-10">
-        <div className="mx-auto flex max-w-[1560px] flex-col gap-12 md:flex-row md:justify-between">
+        <div className="mx-auto grid max-w-[1560px] grid-cols-1 items-start gap-12 md:grid-cols-[auto_1fr_auto] md:gap-16">
+          {/* Coluna 1 — contato, com o Instagram junto. */}
           <div data-contact-item>
             <SectionTitle
               id="contato-title"
@@ -178,29 +178,48 @@ export function Contact() {
                   )}
                 </li>
               ))}
+              <li className="flex gap-4 text-[13px]">
+                <span className="w-[70px] shrink-0 text-ink-60">
+                  {contact.instagram.label}
+                </span>
+                <a
+                  href={contact.instagram.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="hover"
+                  className="text-ink underline decoration-ink/25 underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  {contact.instagram.handle}
+                </a>
+              </li>
             </ul>
           </div>
 
-          <nav data-contact-item aria-label="Redes sociais">
-            <span className="text-[11px] uppercase tracking-[0.18em] text-ink-60">Redes</span>
-            <ul className="mt-6 list-none space-y-2 p-0">
-              {contact.social.map((item) => (
-                <li key={item.id}>
-                  <a
-                    href={item.href}
-                    data-cursor="hover"
-                    className="text-[13px] text-ink transition-opacity hover:opacity-60"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {/*
+           * Coluna 2 — a marca animada. Os pontos percorrem o traçado do M e
+           * somem no miolo do O; I e O ficam parados. O contraste entre fixo e
+           * móvel é a mesma linguagem do vídeo original.
+           */}
+          <div data-contact-item className="flex justify-center py-2 md:py-0">
+            <LogoIMO
+              animate="trail"
+              redrawOnHover
+              cycle={6}
+              title="IMO"
+              className="h-[clamp(96px,13vw,168px)] w-auto text-ink"
+            />
+          </div>
 
-          <p data-contact-item className="max-w-[30ch] text-[11px] leading-[1.6] text-ink-60">
-            {contact.colophon}
-          </p>
+          {/* Coluna 3 — a frase da cliente e a assinatura. */}
+          <div data-contact-item className="md:text-right">
+            <p className="max-w-[46em] text-[13.5px] leading-[1.7] text-ink-60 md:ml-auto">
+              {contact.statement}
+            </p>
+            <p className="mt-5 text-[13px] text-ink">
+              <strong className="font-bold">{contact.signature.name}</strong>{" "}
+              <span className="text-ink-60">{contact.signature.rest}</span>
+            </p>
+          </div>
         </div>
       </div>
     </footer>
