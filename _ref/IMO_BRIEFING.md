@@ -16,16 +16,40 @@ O posicionamento aparece explicitamente nas duas pranchas de serviços:
 
 Essa frase é o eixo conceitual de tudo: **conectar pontos**. Ela justifica a linguagem gráfica inteira (pontos, órbitas, linhas pontilhadas, nós de uma timeline) e deve guiar a metáfora da landing page.
 
-### Logotipo
+### Logotipo — **I + M + O**
 
-O logo é a construção tipográfica **I + O**:
+O logo tem **três letras**, não duas. O **M é desenhado inteiramente em linha pontilhada**, o que o faz passar despercebido à primeira vista.
 
-- **I** — uma barra vertical sólida, preta, de cantos retos.
-- **O** — um anel de traço grosso com **um ponto no centro** (como um olho, ou um planeta com núcleo).
-- Acima/ao lado do **I** há um **ponto** e uma **linha vertical pontilhada** curta, que aparecem em algumas versões.
-- Na prancha de Arquitetura & Design o logo aparece no canto inferior direito nessa configuração.
+- **I** — barra vertical sólida, preta, de cantos retos.
+- **M** — pontilhado, atrás e ao redor do I e do O:
+  - haste vertical esquerda, do topo à base;
+  - diagonal descendo a 45° do topo da haste esquerda até um **vértice** na parte de baixo, no meio;
+  - diagonal subindo do vértice até o topo da haste direita;
+  - haste vertical direita, que **desce por dentro do O e termina no ponto central dele**.
+- **O** — anel de traço grosso, cujo **ponto central é o término da haste direita do M**.
+- **5 pontos-âncora sólidos e maiores** marcam os vértices do M: topo e base da haste esquerda, o vértice inferior do meio, o topo da haste direita, e o miolo do O.
 
-O logo **não foi enviado como arquivo vetorial**. Ele precisa ser reconstruído em SVG a partir do vídeo/das imagens (é geometricamente simples: um retângulo + um anel + um círculo).
+O achado da marca é esse: **a última perna do M vira o miolo do O**. A primeira diagonal cruza a barra do I — é intencional.
+
+Geometria de referência, medida na marca do canto inferior direito da prancha de Arquitetura & Design (viewBox `28 10 74 84`):
+
+```svg
+<g stroke="currentColor" stroke-width="1" stroke-dasharray="1 6" stroke-linecap="round">
+  <line x1="31"   y1="26" x2="31"   y2="66"/>   <!-- haste esquerda do M -->
+  <line x1="31"   y1="26" x2="54.5" y2="50"/>   <!-- diagonal descendente -->
+  <line x1="54.5" y1="50" x2="78"   y2="26"/>   <!-- diagonal ascendente -->
+  <line x1="78"   y1="26" x2="78"   y2="70"/>   <!-- haste direita, até o miolo do O -->
+</g>
+<g fill="currentColor">
+  <circle cx="31" cy="26" r="1.8"/><circle cx="31" cy="66" r="1.8"/>
+  <circle cx="54.5" cy="50" r="1.8"/><circle cx="78" cy="26" r="1.8"/>
+</g>
+<rect x="42.5" y="13.5" width="7" height="38.5" fill="currentColor"/>       <!-- I -->
+<circle cx="78" cy="70" r="18.04" stroke="currentColor" stroke-width="7.92"/> <!-- O -->
+<circle cx="78" cy="70" r="3" fill="currentColor"/>                          <!-- miolo -->
+```
+
+O logo **não foi enviado como arquivo vetorial** — essa reconstrução vale até a cliente mandar o original.
 
 ---
 
