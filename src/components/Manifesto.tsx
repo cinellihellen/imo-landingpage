@@ -51,19 +51,26 @@ export function Manifesto() {
     }
 
     const ctx = gsap.context(() => {
+      /*
+       * A frase se revela durante a entrada da seção e termina **antes** de
+       * ela ficar centralizada: quando o leitor está diante do manifesto, o
+       * texto já está inteiro. Amarrar o fim ao `bottom` da seção obrigava a
+       * rolar até quase sair dela para ver a última palavra.
+       */
       gsap.fromTo(
         targets,
         { autoAlpha: 0.12, yPercent: 100 },
         {
           autoAlpha: 1,
           yPercent: 0,
-          ease: "none",
-          stagger: 0.4,
+          duration: 0.6,
+          ease: "power2.out",
+          stagger: 0.08,
           scrollTrigger: {
             trigger: section,
-            start: "top 72%",
-            end: "bottom 78%",
-            scrub: 0.8,
+            start: "top 85%",
+            end: "center 58%",
+            scrub: 0.6,
           },
         },
       );
