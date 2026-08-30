@@ -122,9 +122,9 @@ export function WordPanel({ word, trail, onNavigate, onClose }: WordPanelProps) 
         role="dialog"
         aria-modal="false"
         aria-labelledby="word-panel-title"
-        className="fixed inset-x-0 bottom-0 z-50 flex h-[60dvh] w-full flex-col justify-between border-t border-ink/12 bg-bone-2 px-6 py-7 min-[900px]:inset-x-auto min-[900px]:bottom-auto min-[900px]:right-0 min-[900px]:top-0 min-[900px]:h-[100dvh] min-[900px]:max-w-[420px] min-[900px]:border-l min-[900px]:border-t-0 min-[900px]:px-10 min-[900px]:py-12"
+        className="fixed inset-x-0 bottom-0 z-50 flex h-[60dvh] w-full flex-col justify-between overflow-hidden border-t border-ink/12 bg-bone-2 px-6 py-7 min-[900px]:inset-x-auto min-[900px]:bottom-auto min-[900px]:right-0 min-[900px]:top-0 min-[900px]:h-[100dvh] min-[900px]:max-w-[420px] min-[900px]:border-l min-[900px]:border-t-0 min-[900px]:px-10 min-[900px]:py-12"
       >
-        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto">
+        <div ref={bodyRef} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           <div className="flex items-start justify-between gap-6">
             <span
               data-panel-stagger
