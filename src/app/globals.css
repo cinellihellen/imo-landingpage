@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* ================================================================
+   Tokens da marca IMO
+   Regra sem exceção: a interface é off-white e preto.
+   Não existe cor de acento. A única cor da página vem de dentro
+   das imagens de projeto, contida no frame da imagem.
+   ================================================================ */
+
+@theme {
+  --color-bone: #efeeea;
+  --color-bone-2: #f6f5f2;
+  --color-ink: #0b0b0b;
+  --color-ink-60: rgba(11, 11, 11, 0.6);
+  /* Só para traço/decoração: não passa AA como texto. */
+  --color-ink-35: rgba(11, 11, 11, 0.35);
+  --color-dot: #b9b8b3;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Helvetica, Arial, sans-serif;
+
+  --tracking-wide-imo: 0.06em;
+  --tracking-node: 0.08em;
+
+  --ease-imo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* Espessura padrão do traço pontilhado do vocabulário gráfico. */
+    --dash: 1 6;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Enquanto o preloader está na tela, a página não rola. */
+  html[data-loading="true"] body {
+    overflow: hidden;
+  }
+
+  body {
+    background-color: var(--color-bone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  /* Foco visível — anel --ink de 2px, exigido pelo briefing. */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-bone);
+  }
+
+  /* O cursor customizado só substitui o nativo em ponteiros finos. */
+  @media (hover: hover) and (pointer: fine) {
+    html.has-custom-cursor,
+    html.has-custom-cursor * {
+      cursor: none;
+    }
+  }
+}
+
+@layer utilities {
+  /* Título de seção no padrão da cliente: `SERVIÇOS_` em 300 + palavra em 700. */
+  .imo-section-title {
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide-imo);
+    font-weight: 300;
+    line-height: 1;
+  }
+  .imo-section-title strong {
+    font-weight: 700;
+  }
+
+  .imo-node-label {
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: var(--tracking-node);
+    line-height: 1.15;
+  }
+
+  /* Máscara de reveal por palavra: y 110% -> 0 */
+  .imo-line {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  .imo-word {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  .imo-hairline {
+    border-top: 1px solid var(--color-ink);
+    opacity: 0.12;
+  }
+}
+
+/* ================================================================
+   prefers-reduced-motion
+   A página continua completa e legível: partículas param numa
+   composição estática, sem scrub, sem parallax, transições em fade.
+   ================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: auto;
+  }
+}
+
+/* Giro lento do contorno pontilhado dos nós abertos (usado na versão mobile). */
+@keyframes imo-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
